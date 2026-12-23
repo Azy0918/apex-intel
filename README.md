@@ -1,20 +1,15 @@
 # APEX INTEL
-Free, unofficial, bilingual fan companion for Apex Legends.
-- Ranked map rotation with your own Apex Legends Status API key. No keys included.
-- Dated Legend and weapon snapshots, with links to updated information.
-- Designed for Android, iOS and desktop; install via the web browser if supported.
-- No game integration, automation or gameplay modification.
-- Not affiliated with EA or Respawn.
+Free unofficial Japanese/English Apex Legends companion for desktop and mobile.
+- No visitor API key, login or game connection.
+- Shared public ranked rotation schedule, current/next map and countdown; timestamps displayed in the visitor's local timezone. Data expires rather than inventing an extrapolation.
+- Ranked legend statistics: All, Gold, Platinum, Diamond, Master & Predator, three map filters, pick rates, wins and average RP. These are tracked ranked-game samples, skewed toward higher ranks, not all games or the all-mode pick-rate series. Snapshot timestamp and sample size displayed.
+- Weapon presence: dated official developer balance report, not a live feed.
+- Game art via Apex Legends Status, used on a noncommercial fan site. Game artwork © Electronic Arts Inc. and its licensors. This website is not endorsed by or affiliated with EA or its licensors.
+- GitHub Pages serves static files, refreshed server-side from the published public schedules and data pages. No undocumented API endpoints, keys or logins. A failed or changed source is not replaced with made-up values.
 
-## GitHub Pages
-Create a dedicated public repository named apex-intel. Upload these files to its
-root, then enable Settings → Pages → Deploy from a branch → main / (root).
-The expected project site path is /apex-intel/; manifest and assets use relative
-paths. No server or paid dependency is needed. Actual availability and limits
-depend on GitHub Pages.
-　
-## Sources
-- https://apexlegendsstatus.com/meta (all-rank tracked sample, Dec 23 2026)
-- https://apexlegendsapi.com/documentation
+Sources:
+- https://apexlegendsstatus.com/current-map/battle_royale/ranked
+- https://apexlegendsstatus.com/meta (see FAQ for sample limitations and sharing)
 - https://store.steampowered.com/news/app/1172470/view/737064457493022634
 - https://timesaver.gg/blog/apex-weapon-tier-list
+- https://help.ea.com/en/articles/security-and-rules/ea-content-policy/
