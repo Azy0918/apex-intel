@@ -67,7 +67,7 @@ def parse_rank(page):
         rows.append(row)
     if len({r[0] for r in rows})!=len(rows):raise ValueError("Duplicate legend")
     return (season,int(split),stamp.isoformat(),dict(games=int(games.replace(",","")),rows=rows))
-def main():
+def refresh_als():
     # Fetch only public schedules, no key required. No requests if robots disallows.
     robots=RobotFileParser();robots.parse(get("/robots.txt").splitlines())
     if not robots.can_fetch("*",BASE+"/current-map/battle_royale/ranked"):raise RuntimeError("Public schedule disallowed")
@@ -84,5 +84,59 @@ def main():
         if groups and (season,split,stamp)!=header:raise ValueError("Mixed ranked data versions")
         header=(season,split,stamp);groups[rank]=group
     if dt.datetime.fromisoformat(stamp)<last:raise ValueError("Stale ranked data")
-    save("ranked-meta.json",dict(date=stamp,season=season,split=split,ranked=groups))
+    cached.update(date=stamp,season=season,split=split,ranked=groups)
+    save("ranked-meta.json",cached)
+METABOT="https://metabot.gg"
+WEAPONS_PATH="/en/apex-legends/weapons"
+TERMS_PATH="/en/legal/terms-of-service"
+def mb_get(path):
+    return subprocess.check_output(["curl","--fail","--silent","--show-error","--location","--max-time","25",METABOT+path],text=True)
+def parse_metabot(page):
+    plain=" ".join(html.unescape(re.sub(r"<[^>]+>"," ",page)).split())
+    season=re.search(r"All (\d+) weapons in the Season (\d+) pool",plain)
+    if not season: raise ValueError("MetaBot season/coverage missing")
+    count,season=map(int,season.groups())
+    table=Table();table.feed(page)
+    hdr=table.rows[0]
+    if "Weapon" not in hdr or "Class" not in hdr or "Kill share" not in hdr:raise ValueError("MetaBot columns changed")
+    n,c,k=[hdr.index(x) for x in ("Weapon","Class","Kill share")]
+    rows=[]
+    for row in table.rows[1:]:
+        if row==["No Results"]:continue
+        if len(row)!=len(hdr):raise ValueError("MetaBot row schema changed")
+        name,category,val=row[n],row[c],row[k]
+        if not re.fullmatch(r"[A-Za-z0-9 .’'/-]{2,60}",name) or not re.fullmatch(r"[A-Za-z ]{2,40}",category):raise ValueError("Invalid weapon label")
+        if val in ("—","–","-","n/a"):pct=None
+        elif re.fullmatch(r"\d+(?:\.\d+)?%",val) and 0<=float(val[:-1])<=100:pct=float(val[:-1])
+        else:raise ValueError("Invalid kill share")
+        rows.append([name,category,pct])
+    if len(rows)!=count or len({r[0] for r in rows})!=count or sum(r[2] is not None for r in rows)<20:raise ValueError("Incomplete weapon sample")
+    return dict(season=season,source=METABOT+WEAPONS_PATH,fetchedAt=now().isoformat(),rows=rows,status="ok")
+def refresh_metabot():
+    cached=json.loads((ROOT/"ranked-meta.json").read_text())
+    old=cached.get("weaponTrends",{})
+    if old.get("checkedDate")==now().date().isoformat():return
+    robots=RobotFileParser();robots.parse(mb_get("/robots.txt").splitlines())
+    if not (robots.can_fetch("*",METABOT+WEAPONS_PATH) and robots.can_fetch("*",METABOT+TERMS_PATH)):
+        cached["weaponTrends"]={"status":"paused","reason":"source restrictions","checkedDate":now().date().isoformat()}
+        save("ranked-meta.json",cached);return
+    time.sleep(1)
+    terms=" ".join(html.unescape(re.sub(r"<[^>]+>"," ",mb_get(TERMS_PATH))).split())
+    # Re-review changes to the reuse terms before using new numbers.
+    if not all(x in terms for x in ("Effective Date: 12/22/2026","You may reuse this data","dofollow link","No misrepresentation")):
+        cached["weaponTrends"]={"status":"paused","reason":"source terms changed","checkedDate":now().date().isoformat()}
+        save("ranked-meta.json",cached);return
+    time.sleep(1)
+    updated=parse_metabot(mb_get(WEAPONS_PATH));updated["checkedDate"]=now().date().isoformat()
+    cached["weaponTrends"]=updated
+    save("ranked-meta.json",cached)
+def main():
+    failures=[]
+    for fn in (refresh_als,refresh_metabot):
+        try:fn()
+        except Exception as e:
+            print("::warning::"+fn.__name__+": "+str(e))
+            failures.append(fn.__name__)
+    if failures:raise RuntimeError("Refresh incomplete: "+", ".join(failures))
 if __name__=="__main__":main()
+

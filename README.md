@@ -13,3 +13,10 @@ Sources:
 - https://store.steampowered.com/news/app/1172470/view/737064457493022634
 - https://timesaver.gg/blog/apex-weapon-tier-list
 - https://help.ea.com/en/articles/security-and-rules/ea-content-policy/
+
+Weapon trends (separate metrics):
+- Official weapon presence remains the dated developer report. New figures are reviewed when EA/Respawn publishes comparable weapon presence data. No inferred numbers.
+- MetaBot Desktop observed weapon kill-share is updated at most daily via the public weapons data page. Every view links to the source; the sample is recorded MetaBot users' games, not all Apex matches and not necessarily ranked. Kill share is not equip rate. Missing figures remain unavailable. The update checks the source's robots rules and known reuse terms and pauses if those change.
+- https://metabot.gg/en/apex-legends/weapons (data)
+- https://metabot.gg/en/legal/terms-of-service (reuse conditions)
+- ALGS automated redistribution is not included while permission is unconfirmed.
